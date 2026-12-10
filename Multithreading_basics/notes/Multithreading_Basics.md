@@ -213,6 +213,204 @@ t.start();
 - `Thread.NORM_PRIORITY` = 5 (default)
 - `Thread.MAX_PRIORITY` = 10 (highest)
 
+### Daemon Threads
+
+#### What are Daemon Threads?
+
+A **daemon thread** is a background thread that serves other threads. The key difference from normal (user) threads is:
+
+- **User Threads** (normal) - Program waits for them to complete before exiting
+- **Daemon Threads** - Program exits even if they're still running
+
+**Analogy:** Daemon threads are like background services in an operating system. When the system shuts down, background services stop regardless of whether they finished their tasks.
+
+#### When Does a Program Exit?
+
+A Java program exits when:
+
+- `main()` completes AND
+- All **user threads** have finished
+
+Daemon threads are ignored - the JVM will forcefully stop them and exit.
+
+```java
+class DaemonExample {
+    public static void main(String[] args) {
+        Thread daemonThread = new Thread(() -> {
+            for (int i = 1; i <= 100; i++) {
+                System.out.println("Daemon: " + i);
+            }
+        });
+
+        // Set as daemon BEFORE starting
+        daemonThread.setDaemon(true);
+        daemonThread.start();
+
+        System.out.println("Main thread finished");
+        // Program exits here, daemon thread stops
+        // Output: "Main thread finished" and partial daemon output
+    }
+}
+
+// Output (varies):
+// Main thread finished
+// Daemon: 1
+// Daemon: 2
+// (Program exits even though daemon hasn't printed to 100)
+```
+
+#### Creating Daemon Threads
+
+**Important:** Set daemon status **before** calling `start()`:
+
+```java
+Thread daemon = new Thread(() -> {
+    System.out.println("I'm a daemon thread");
+});
+
+daemon.setDaemon(true);  // Set BEFORE start()!
+daemon.start();
+
+daemon.start();  // Now it's a daemon thread
+```
+
+If you try to call `setDaemon()` on a running thread, you'll get an `IllegalThreadStateException`:
+
+```java
+Thread t = new Thread(() -> {});
+t.start();
+t.setDaemon(true);  // ERROR! IllegalThreadStateException
+```
+
+#### Checking if a Thread is Daemon
+
+```java
+Thread t = new Thread(() -> {});
+boolean isDaemon = t.isDaemon();
+System.out.println(isDaemon);  // false (default is user thread)
+```
+
+#### Use Cases for Daemon Threads
+
+Daemon threads are perfect for:
+
+1. **Background Monitoring** - Monitor system status, log errors
+
+```java
+Thread monitor = new Thread(() -> {
+    while (true) {
+        System.out.println("System health check...");
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            break;
+        }
+    }
+});
+monitor.setDaemon(true);
+monitor.start();
+```
+
+1. **Garbage Collection** - JVM's garbage collector runs as daemon
+2. **Connection Pooling** - Maintain database connections in background
+3. **Scheduled Tasks** - Periodic cleanup tasks
+4. **Input Stream Listeners** - Listen for user input without blocking exit
+
+#### Real Example: Logging Service
+
+```java
+class LoggingService implements Runnable {
+    private volatile boolean running = true;
+
+    public void run() {
+        while (running) {
+            System.out.println("[LOG] " + System.currentTimeMillis());
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                break;
+            }
+        }
+    }
+
+    public void stop() {
+        running = false;
+    }
+}
+
+class Main {
+    public static void main(String[] args) {
+        LoggingService logger = new LoggingService();
+        Thread logThread = new Thread(logger);
+
+        logThread.setDaemon(true);  // Set as daemon
+        logThread.start();
+
+        // Do some work
+        try {
+            Thread.sleep(3000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        System.out.println("Main finished");
+        // Program exits, logging service stops
+    }
+}
+```
+
+#### Daemon vs User Threads Comparison
+
+| Feature               | User Thread                        | Daemon Thread             |
+| --------------------- | ---------------------------------- | ------------------------- |
+| Program Exit Behavior | Program waits for all user threads | Program exits immediately |
+| Resource Cleanup      | Guaranteed to complete             | May be interrupted        |
+| Typical Use           | Important tasks                    | Background services       |
+| Default               | threads are user threads           | Must explicitly set       |
+| Priority              | Usually important                  | Less critical             |
+| Example               | Main thread                        | Garbage collector         |
+
+#### Important Rules for Daemon Threads
+
+⚠️ **Don't use daemon threads for:**
+
+- File I/O operations (may lose data)
+- Database transactions (may leave locks)
+- Resource cleanup that must complete
+- Critical business logic
+
+✅ **Use daemon threads for:**
+
+- Monitoring and logging
+- Background optimizations
+- Periodic housekeeping
+- Non-critical services
+
+#### Why Daemon Threads Matter
+
+```java
+// WITHOUT daemon thread (program hangs if you don't stop it)
+Thread t = new Thread(() -> {
+    while (true) {
+        System.out.println("Spinning...");
+    }
+});
+t.start();  // User thread - program won't exit!
+System.out.println("Main finished");
+// Program never exits!
+
+// WITH daemon thread (program exits cleanly)
+Thread t = new Thread(() -> {
+    while (true) {
+        System.out.println("Spinning...");
+    }
+});
+t.setDaemon(true);
+t.start();  // Daemon thread - program will exit
+System.out.println("Main finished");
+// Program exits when main finishes
+```
+
 ---
 
 ## Race Conditions and Synchronization
