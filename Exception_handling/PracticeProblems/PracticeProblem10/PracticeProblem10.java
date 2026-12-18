@@ -1,5 +1,5 @@
 // Read a file using try-with-resources and handle FileNotFoundException.
-package Exception_handling.PracticeProblem10;
+package Exception_handling.PracticeProblems.PracticeProblem10;
 
 import java.io.File;
 import java.io.FileNotFoundException;
