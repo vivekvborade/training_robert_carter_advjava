@@ -1,0 +1,15 @@
+com\coursework\ProductFactory.class
+com\coursework\LowStockReportStrategy.class
+com\coursework\ReportStrategy.class
+com\coursework\DiscountStrategy.class
+com\coursework\ProductRepository.class
+com\coursework\PercentageDiscount.class
+com\coursework\ProductNotFoundException.class
+com\coursework\App.class
+com\coursework\InsfficientStockException.class
+com\coursework\InMemoryProductRepository.class
+com\coursework\Product.class
+com\coursework\InsufficientStockException.class
+com\coursework\Product$Builder.class
+com\coursework\InventoryConfig.class
+com\coursework\InventoryService.class
