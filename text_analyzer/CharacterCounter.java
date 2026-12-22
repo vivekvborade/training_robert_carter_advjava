@@ -1,3 +1,5 @@
+package text_analyzer;
+
 public class CharacterCounter {
     public int countVowels(String text) {
         int count = 0;

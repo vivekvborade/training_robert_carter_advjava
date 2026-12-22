@@ -1,3 +1,5 @@
+package text_analyzer;
+
 public class CharacterCompressor {
     public String compress(String text) {
         if (text.isEmpty()) {

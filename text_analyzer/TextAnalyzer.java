@@ -1,3 +1,5 @@
+package text_analyzer;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -43,7 +45,7 @@ public class TextAnalyzer {
 
         printAnalysis(paragraph, words, frequencies);
     }
-
+            
     private void printAnalysis(String paragraph, List<String> words,
                                Map<String, Integer> frequencies) {
         System.out.println("Word count: " + words.size());
