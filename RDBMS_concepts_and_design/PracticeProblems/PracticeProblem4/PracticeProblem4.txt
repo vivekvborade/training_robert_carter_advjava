@@ -1,0 +1,36 @@
+Library system ER diagram
+
+MEMBER ||--o{ LOAN : borrows
+MEMBER {
+    member_id
+    name
+    email
+}
+
+LOAN }o--|| MEMBER : belongs_to
+LOAN {
+    loan_id
+    member_id
+    loan_date
+    due_date
+    return_date
+}
+
+BOOK ||--o{ LOAN : is_borrowed_in
+BOOK {
+    book_id
+    title
+    isbn
+}
+
+BOOK }o--o{ AUTHOR : written_by
+AUTHOR {
+    author_id
+    name
+}
+
+Relationships:
+- One member can have many loans.
+- One book can be borrowed many times in different loans.
+- One loan belongs to exactly one member and one book copy.
+- Many authors can write many books; BOOK_AUTHOR is a linking entity.
