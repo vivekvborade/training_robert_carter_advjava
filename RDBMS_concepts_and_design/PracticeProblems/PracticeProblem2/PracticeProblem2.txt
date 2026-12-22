@@ -1,0 +1,16 @@
+Keys for the college design:
+
+STUDENTS(student_id, name)
+- Primary key: student_id
+
+TEACHERS(teacher_id, name)
+- Primary key: teacher_id
+
+COURSES(course_id, title, teacher_id)
+- Primary key: course_id
+- Foreign key: teacher_id references TEACHERS(teacher_id)
+
+ENROLLMENTS(student_id, course_id, grade)
+- Composite primary key: (student_id, course_id)
+- Foreign key: student_id references STUDENTS(student_id)
+- Foreign key: course_id references COURSES(course_id)
