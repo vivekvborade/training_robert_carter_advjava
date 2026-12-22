@@ -1,0 +1,12 @@
+From a terminal, connect to PostgreSQL:
+
+psql -U postgres -h localhost -p 5432
+
+At the psql prompt, create and connect to the database:
+
+CREATE DATABASE retail_db;
+\c retail_db
+
+Exit psql with:
+
+\q
