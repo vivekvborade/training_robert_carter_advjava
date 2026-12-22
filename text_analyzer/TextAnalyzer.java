@@ -9,7 +9,7 @@ public class TextAnalyzer {
         List<String> findWords(String text) {
             List<String> words = new java.util.ArrayList<>();
             java.util.regex.Matcher matcher = java.util.regex.Pattern
-                    .compile("\\p{L}+(?:['’]\\p{L}+)*")
+                    .compile("\\p{L}+(?:['\\u2019]\\p{L}+)*")
                     .matcher(text);
             while (matcher.find()) {
                 words.add(matcher.group());
