@@ -1,0 +1,30 @@
+Starting table:
+order(order_id, customer_name, customer_city, product_name, price, qty)
+
+Assumptions:
+- Each customer has one name and one city.
+- Each product has one name and one current price.
+- An order can contain multiple products.
+- The price charged for a product can be stored on the order line.
+
+1NF: one value per cell.
+2NF: separate facts that depend only on part of a composite key.
+3NF: remove customer-city and product-price transitive dependencies.
+
+Resulting tables:
+
+CUSTOMERS(customer_id PK, customer_name, customer_city)
+
+ORDERS(order_id PK, customer_id FK -> CUSTOMERS.customer_id)
+
+PRODUCTS(product_id PK, product_name, price)
+
+ORDER_ITEMS(
+    order_id PK/FK -> ORDERS.order_id,
+    product_id PK/FK -> PRODUCTS.product_id,
+    qty,
+    charged_price
+)
+
+The composite key (order_id, product_id) uniquely identifies an order line.
+charged_price preserves the price used at the time of the order.
