@@ -1,0 +1,14 @@
+List the entities and relationships for a college (students, courses, teachers)
+
+College entities:
+- Student: student_id and student information
+- Course: course_id, course name, and credit count
+- Teacher: teacher_id and teacher information
+- Enrollment: represents a student taking a course
+
+Relationships:
+- One teacher teaches many courses.
+- One course can have many enrolled students.
+- One student can enroll in many courses.
+- Each Enrollment row connects one student to one course. The
+  (student_id, course_id) pair is useful as its composite key.
