@@ -39,14 +39,14 @@ order_items
 +--------------+----------+-----------+----------+
 
 products
-+------------+--------------+-------+
-| product_id | name         | price |
-+------------+--------------+-------+
++------------+------+----------------+-------------+-------+
+| product_id | sku  | name           | category_id | price |
++------------+------+----------------+-------------+-------+
 
-employees
-+-------------+-------------+------------+
-| employee_id | name        | manager_id |
-+-------------+-------------+------------+
+categories
++-------------+------------+
+| category_id | name       |
++-------------+------------+
 ```
 
 ### SQL data used by the examples
@@ -55,33 +55,38 @@ employees
 CREATE TABLE customers (
     customer_id INTEGER PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
-    city VARCHAR(100) NOT NULL
+    city VARCHAR(100)
+);
+
+CREATE TABLE categories (
+    category_id INTEGER PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
 );
 
 CREATE TABLE orders (
     order_id INTEGER PRIMARY KEY,
-    customer_id INTEGER,
+    customer_id INTEGER NOT NULL,
     order_date DATE NOT NULL,
-    status VARCHAR(20) NOT NULL
+    status VARCHAR(20) NOT NULL,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
 );
 
 CREATE TABLE products (
     product_id INTEGER PRIMARY KEY,
+    sku VARCHAR(20) NOT NULL UNIQUE,
     name VARCHAR(100) NOT NULL,
-    price DECIMAL(10, 2) NOT NULL
+    category_id INTEGER NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    FOREIGN KEY (category_id) REFERENCES categories(category_id)
 );
 
 CREATE TABLE order_items (
     order_item_id INTEGER PRIMARY KEY,
     order_id INTEGER NOT NULL,
     product_id INTEGER NOT NULL,
-    quantity INTEGER NOT NULL
-);
-
-CREATE TABLE employees (
-    employee_id INTEGER PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    manager_id INTEGER
+    quantity INTEGER NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
 );
 ```
 
@@ -89,36 +94,38 @@ CREATE TABLE employees (
 
 ```sql
 INSERT INTO customers VALUES
-    (1, 'Asha Patel', 'London'),
-    (2, 'Ben Stone', 'Paris'),
-    (3, 'Chen Wei', 'London'),
-    (4, 'Dora Smith', 'Berlin');
+    (1, 'Asha', 'Pune'),
+    (2, 'Ravi', 'Mumbai'),
+    (3, 'Vivek', 'Pune'),
+    (4, 'Neha', 'Delhi'),
+    (5, 'Kiran', NULL);
+
+INSERT INTO categories VALUES
+    (1, 'Electronics'),
+    (2, 'Books'),
+    (3, 'Clothing');
 
 INSERT INTO products VALUES
-    (10, 'Laptop Stand', 45.00),
-    (20, 'USB Cable', 12.00),
-    (30, 'Keyboard', 70.00),
-    (40, 'Mouse', 25.00);
+    (1, 'E-100', 'Laptop', 1, 55000.00),
+    (2, 'E-200', 'Headphones', 1, 2500.00),
+    (3, 'B-100', 'Java Book', 2, 650.00),
+    (4, 'B-200', 'SQL Book', 2, 550.00),
+    (5, 'C-100', 'T-Shirt', 3, 999.00),
+    (6, 'E-300', 'Phone', 1, 25000.00);
 
 INSERT INTO orders VALUES
-    (1001, 1, DATE '2026-01-10', 'PAID'),
-    (1002, 1, DATE '2026-01-12', 'PAID'),
-    (1003, 2, DATE '2026-01-15', 'CANCELLED'),
-    (1004, 3, DATE '2026-02-01', 'PAID');
+    (101, 1, DATE '2026-11-01', 'DELIVERED'),
+    (102, 2, '2026-11-03', 'SHIPPED'),
+    (103, 3, '2026-11-10', 'PLACED'),
+    (104, 3, '2026-11-12', 'DELIVERED');
 
 INSERT INTO order_items VALUES
-    (1, 1001, 10, 2),
-    (2, 1001, 20, 3),
-    (3, 1002, 30, 1),
-    (4, 1003, 40, 2),
-    (5, 1004, 10, 1),
-    (6, 1004, 40, 2);
-
-INSERT INTO employees VALUES
-    (1, 'Amira Khan', NULL),
-    (2, 'Luis Ortiz', 1),
-    (3, 'Sara Lee', 1),
-    (4, 'Tom Green', 2);
+    (1, 101, 1, 1),
+    (2, 101, 3, 2),
+    (3, 102, 2, 1),
+    (4, 103, 5, 3),
+    (5, 104, 6, 1),
+    (6, 104, 4, 1);
 ```
 
 > The diagram formatting is simplified. The real relationships are:
@@ -126,7 +133,10 @@ INSERT INTO employees VALUES
 > - a customer can have many orders;
 > - an order can contain many order items;
 > - a product can appear in many order items;
-> - an employee can report to another employee.
+> - a product belongs to one category.
+
+The complete setup, including the `retail_db` schema and image data, is in
+[create_retail_db.sql](../PracticeProblems/create_retail_db.sql).
 
 ---
 
@@ -176,18 +186,18 @@ WHERE price >= 50;
 
 ### Common operators
 
-| Operator     | Example                       | Meaning                  |
-| ------------ | ----------------------------- | ------------------------ |
-| `=`          | `city = 'London'`             | Equals                   |
-| `<>` or `!=` | `status <> 'CANCELLED'`       | Not equal                |
-| `>`          | `price > 100`                 | Greater than             |
-| `>=`         | `quantity >= 5`               | Greater than or equal    |
-| `<`          | `price < 20`                  | Less than                |
-| `<=`         | `price <= 20`                 | Less than or equal       |
-| `BETWEEN`    | `price BETWEEN 20 AND 50`     | Inclusive range          |
-| `IN`         | `city IN ('London', 'Paris')` | Matches one listed value |
-| `LIKE`       | `name LIKE 'A%'`              | Text pattern             |
-| `IS NULL`    | `manager_id IS NULL`          | Is missing               |
+| Operator     | Example                      | Meaning                  |
+| ------------ | ---------------------------- | ------------------------ |
+| `=`          | `city = 'Pune'`              | Equals                   |
+| `<>` or `!=` | `status <> 'CANCELLED'`      | Not equal                |
+| `>`          | `price > 100`                | Greater than             |
+| `>=`         | `quantity >= 5`              | Greater than or equal    |
+| `<`          | `price < 20`                 | Less than                |
+| `<=`         | `price <= 20`                | Less than or equal       |
+| `BETWEEN`    | `price BETWEEN 20 AND 50`    | Inclusive range          |
+| `IN`         | `city IN ('Pune', 'Mumbai')` | Matches one listed value |
+| `LIKE`       | `name LIKE 'A%'`             | Text pattern             |
+| `IS NULL`    | `manager_id IS NULL`         | Is missing               |
 
 Combine conditions with `AND`, `OR`, and parentheses:
 
@@ -341,7 +351,7 @@ Calculate the total value of an order:
 SELECT SUM(p.price * oi.quantity) AS order_total
 FROM order_items oi
 JOIN products p ON p.product_id = oi.product_id
-WHERE oi.order_id = 1001;
+WHERE oi.order_id = 101;
 ```
 
 `SUM` ignores `NULL` values. If no rows match, `SUM` and `AVG` can return `NULL`; `COUNT` returns `0`.
